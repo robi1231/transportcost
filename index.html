@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>দৈনন্দিন অফিস / মাঠ পরিদর্শন রেকর্ড ও যাতায়াত বিল</title>
+  <style>
+    /* General Reset */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'SolaimanLipi', 'Kalpurush', 'Segoe UI', Arial, sans-serif;
+    }
+    body {
+      background-color: #e2e8f0;
+      padding: 20px;
+    }
+
+    /* Auth Screen Overlay */
+    #authOverlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+    }
+    .auth-box {
+      background: #ffffff;
+      padding: 30px 25px;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 380px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .auth-box h3 {
+      font-size: 18px;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+    .auth-box h4 {
+      font-size: 15px;
+      color: #0284c7;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    .auth-input-group {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .auth-input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .auth-input-group input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 14px;
+      outline: none;
+    }
+    .auth-input-group input:focus {
+      border-color: #0284c7;
+    }
+    .auth-btn {
+      width: 100%;
+      padding: 10px;
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    .auth-btn:hover {
+      background: #0369a1;
+    }
+    .auth-error {
+      color: #dc2626;
+      font-size: 12px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* Input Controls */
+    .controls-card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 1050px;
+      margin: 0 auto 20px auto;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .panel-header h3 {
+      color: #1e293b;
+      font-size: 17px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .month-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+    }
+    .month-filter-bar label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #334155;
+    }
+    .month-filter-bar select {
+      padding: 4px 8px;
+      font-size: 13px;
+      border-radius: 4px;
+      border: 1px solid #94a3b8;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 3px;
+      color: #475569;
+    }
+    .form-group label .btn-cfg {
+      cursor: pointer;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 11px;
+      color: #0284c7;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 13px;
+      outline: none;
+      background-color: #fff;
+    }
+    .month-dual-select {
+      display: flex;
+      gap: 5px;
+    }
+    .btn-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+    button {
+      padding: 8px 14px;
+      border-radius: 4px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.15s ease-in-out;
+    }
+    .btn-add { background: #0284c7; color: #fff; }
+    .btn-add:hover { background: #0369a1; }
+    .btn-cancel-edit { background: #64748b; color: #fff; display: none; }
+    .btn-print { background: #16a34a; color: #fff; }
+    .btn-print:hover { background: #15803d; }
+    .btn-new-month { background: #8b5cf6; color: #fff; }
+    .btn-del-month { background: #dc2626; color: #fff; }
+    .btn-logout { background: #ef4444; color: #fff; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-logout:hover { background: #dc2626; }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .modal-content {
+      background: #fff;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 450px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+    .modal-header h4 {
+      font-size: 16px;
+      color: #1e293b;
+    }
+    .modal-body ul {
+      list-style: none;
+      max-height: 250px;
+      overflow-y: auto;
+      margin-bottom: 15px;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+    }
+    .modal-body li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+    }
+    .modal-body li:last-child {
+      border-bottom: none;
+    }
+    .opt-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .opt-btns button {
+      padding: 3px 8px;
+      font-size: 12px;
+    }
+    .opt-edit { background: #0284c7; color: #fff; }
+    .opt-del { background: #e11d48; color: #fff; }
+
+    /* Print Pages Container */
+    #reportContainer {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    /* Individual Printable Page */
+    .sheet-wrapper {
+      background: #ffffff;
+      padding: 30px 40px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      position: relative;
+      min-height: 680px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .report-title-top {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .report-title-sub {
+      text-align: center;
+      font-size: 16px;
+      font-weight: normal;
+      margin-bottom: 20px;
+    }
+    .meta-table {
+      width: 100%;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .meta-table td {
+      border: none !important;
+      padding: 2px 0;
+      vertical-align: top;
+    }
+
+    /* Data Table */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.data-table th, 
+    table.data-table td {
+      border: 1px solid #000000;
+      padding: 4.5px 6px;
+      color: #000;
+    }
+    table.data-table th {
+      text-align: center;
+      font-weight: bold;
+      background-color: transparent;
+    }
+    
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    
+    /* Action Buttons in Table */
+    .action-btn-group {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+    }
+    .edit-btn {
+      color: #0284c7;
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .del-btn {
+      color: #e11d48;
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    /* Footer Signatures Section */
+    .signature-area {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 35px;
+      padding: 0 10px;
+      font-size: 14px;
+      color: #000;
+    }
+
+    /* Print Setup for A4 Landscape */
+    @page {
+      size: A4 landscape;
+      margin: 10mm 15mm;
+    }
+    @media print {
+      body {
+        background: transparent;
+        padding: 0;
+      }
+      .no-print, #authOverlay {
+        display: none !important;
+      }
+      #reportContainer {
+        max-width: 100%;
+        width: 100%;
+      }
+      .sheet-wrapper {
+        box-shadow: none;
+        padding: 0;
+        margin-bottom: 0;
+        min-height: 180mm;
+        page-break-after: always;
+        break-after: page;
+      }
+      .sheet-wrapper:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      table.data-table th, 
+      table.data-table td {
+        border: 1px solid #000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Overlay -->
+  <div id="authOverlay">
+    <div class="auth-box">
+      <h3>Trasport-cost</h3>
+      <h4>Md. Rabiul Hossain</h4>
+      <div class="auth-input-group">
+        <label>User name</label>
+        <input type="text" id="authUsername" placeholder="Input user name">
+      </div>
+      <div class="auth-input-group">
+        <label>Password</label>
+        <input type="password" id="authPassword" placeholder="Input password">
+      </div>
+      <button class="auth-btn" id="btnAuthLogin">Login</button>
+      <div class="auth-error" id="authErrorMsg">wrong password or user name</div>
+    </div>
+  </div>
+
+  <!-- Controls for UI -->
+  <div class="controls-card no-print" id="mainControlsCard" style="display: none;">
+    <div class="panel-header">
+      <h3>Transport Entry</h3>
+      
+      <div class="header-actions">
+        <!-- Month Switcher Filter -->
+        <div class="month-filter-bar">
+          <label>Filter Month</label>
+          <select id="selActiveMonthView">
+            <option value="আগস্ট">আগস্ট</option>
+            <option value="জানুয়ারি">জানুয়ারি</option>
+            <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
+            <option value="মার্চ">মার্চ</option>
+            <option value="এপ্রিল">এপ্রিল</option>
+            <option value="মে">মে</option>
+            <option value="জুন">জুন</option>
+            <option value="জুলাই">জুলাই</option>
+            <option value="সেপ্টেম্বর">সেপ্টেম্বর</option>
+            <option value="অক্টোবর">অক্টোবর</option>
+            <option value="নভেম্বর">নভেম্বর</option>
+            <option value="ডিসেম্বর">ডিসেম্বর</option>
+          </select>
+        </div>
+
+        <!-- Top Header Logout Button -->
+        <button class="btn-logout" id="btnLogoutHeader">Logout</button>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>হেড অফিস / শাখা অফিস</label>
+        <select id="inBranch">
+          <option value="হেড অফিস" selected>হেড অফিস</option>
+          <option value="শাখা অফিস">শাখা অফিস</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>কর্মকর্তার নাম ও পদবী নির্বাচন</label>
+        <select id="inOfficerProfile">
+          <option value="মোহাম্মদ রবিউল হোসাইন|সিনিয়র আইসিটি অফিসার" selected>মোহাম্মদ রবিউল হোসাইন</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>বিলিং মাস (From - To)</label>
+        <div class="month-dual-select">
+          <select id="inMonthFrom">
+            <option value="জানুয়ারি">জানুয়ারি</option>
+            <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
+            <option value="মার্চ">মার্চ</option>
+            <option value="এপ্রিল">এপ্রিল</option>
+            <option value="মে">মে</option>
+            <option value="জুন">জুন</option>
+            <option value="জুলাই">জুলাই</option>
+            <option value="আগস্ট" selected>আগস্ট</option>
+            <option value="সেপ্টেম্বর">সেপ্টেম্বর</option>
+            <option value="অক্টোবর">অক্টোবর</option>
+            <option value="নভেম্বর">নভেম্বর</option>
+            <option value="ডিসেম্বর">ডিসেম্বর</option>
+          </select>
+          <select id="inMonthTo">
+            <option value="">(একক মাস)</option>
+            <option value="জানুয়ারি">জানুয়ারি</option>
+            <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
+            <option value="মার্চ">মার্চ</option>
+            <option value="এপ্রিল">এপ্রিল</option>
+            <option value="মে">মে</option>
+            <option value="জুন">জুন</option>
+            <option value="জুলাই">জুলাই</option>
+            <option value="আগস্ট">আগস্ট</option>
+            <option value="সেপ্টেম্বর">সেপ্টেম্বর</option>
+            <option value="অক্টোবর">অক্টোবর</option>
+            <option value="নভেম্বর">নভেম্বর</option>
+            <option value="ডিসেম্বর">ডিসেম্বর</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>পদবী (প্রিভিউ)</label>
+        <input type="text" id="inDesig" value="সিনিয়র আইসিটি অফিসার" readonly style="background-color: #f8fafc;">
+      </div>
+    </div>
+
+    <hr style="margin: 12px 0; border: 0; border-top: 1px solid #e2e8f0;">
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>তারিখ (Date)</label>
+        <input type="date" id="inDate">
+      </div>
+      <div class="form-group">
+        <label>
+          <span>হইতে (From)</span>
+          <span class="btn-cfg" onclick="openDropdownManager('locations', 'লোকেশন তালিকা পরিচালনা')">⚙️ ম্যানেজ</span>
+        </label>
+        <select id="inFrom"></select>
+      </div>
+      <div class="form-group">
+        <label>
+          <span>পর্যন্ত (To)</span>
+          <span class="btn-cfg" onclick="openDropdownManager('locations', 'লোকেশন তালিকা পরিচালনা')">⚙️ ম্যানেজ</span>
+        </label>
+        <select id="inTo"></select>
+      </div>
+      <div class="form-group">
+        <label>
+          <span>গন্তব্যের উদ্দেশ্য</span>
+          <span class="btn-cfg" onclick="openDropdownManager('purposes', 'উদ্দেশ্য তালিকা পরিচালনা')">⚙️ ম্যানেজ</span>
+        </label>
+        <select id="inPurpose"></select>
+      </div>
+      <div class="form-group">
+        <label>
+          <span>মাধ্যম</span>
+          <span class="btn-cfg" onclick="openDropdownManager('vehicles', 'মাধ্যম তালিকা পরিচালনা')">⚙️ ম্যানেজ</span>
+        </label>
+        <select id="inVehicle"></select>
+      </div>
+      <div class="form-group">
+        <label>টাকা</label>
+        <input type="number" id="inAmount" placeholder="100">
+      </div>
+    </div>
+
+    <div class="btn-wrap">
+      <button class="btn-add" id="btnAdd">Data Save</button>
+      <button class="btn-cancel-edit" id="btnCancelEdit" onclick="cancelEditMode()">Cancel</button>
+      <button class="btn-new-month" id="btnNewMonth">New month start</button>
+      <button class="btn-del-month" id="btnDelMonth">Delete Month</button>
+      <button class="btn-print" onclick="window.print()">Print</button>
+      <button class="btn-logout" id="btnLogoutBottom">Logout</button>
+    </div>
+  </div>
+
+  <!-- Modal for Managing Options (Edit/Delete) -->
+  <div id="optionModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 id="modalTitle">তালিকা পরিচালনা</h4>
+        <button onclick="closeDropdownManager()" style="background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+      <div class="modal-body">
+        <ul id="modalOptionList"></ul>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="inNewOptionVal" placeholder="নতুন নাম লিখুন" style="flex: 1; padding: 6px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px;">
+          <button class="btn-add" id="btnAddOptionDirect" style="padding: 6px 12px;">যোগ করুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Multi-page Container -->
+  <div id="reportContainer" style="display: none;">
+    <!-- Pages Rendered Dynamically -->
+  </div>
+
+  <!-- Firestore & Auth Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+    import { 
+      getFirestore, 
+      doc, 
+      setDoc, 
+      collection, 
+      addDoc, 
+      updateDoc, 
+      onSnapshot, 
+      deleteDoc, 
+      getDocs, 
+      query, 
+      where 
+    } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+    // Authentication Logic
+    const VALID_USER = "admin";
+    const VALID_PASS = "robi123";
+
+    function checkAuth() {
+      if (sessionStorage.getItem("conveyance_authenticated") === "true") {
+        document.getElementById('authOverlay').style.display = 'none';
+        document.getElementById('mainControlsCard').style.display = 'block';
+        document.getElementById('reportContainer').style.display = 'block';
+        initApp();
+      } else {
+        document.getElementById('authOverlay').style.display = 'flex';
+        document.getElementById('mainControlsCard').style.display = 'none';
+        document.getElementById('reportContainer').style.display = 'none';
+      }
+    }
+
+    function handleLogin() {
+      const user = document.getElementById('authUsername').value.trim();
+      const pass = document.getElementById('authPassword').value;
+      const errMsg = document.getElementById('authErrorMsg');
+
+      if (user === VALID_USER && pass === VALID_PASS) {
+        sessionStorage.setItem("conveyance_authenticated", "true");
+        errMsg.style.display = 'none';
+        checkAuth();
+      } else {
+        errMsg.style.display = 'block';
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem("conveyance_authenticated");
+      location.reload();
+    }
+
+    document.getElementById('btnAuthLogin').addEventListener('click', handleLogin);
+    document.getElementById('authPassword').addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') handleLogin();
+    });
+
+    // Logout Click Listeners
+    document.getElementById('btnLogoutHeader').addEventListener('click', handleLogout);
+    document.getElementById('btnLogoutBottom').addEventListener('click', handleLogout);
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCElELjEnordQOjQA_Y5RKR4tIEfwWfrcs",
+      authDomain: "trasportcost.firebaseapp.com",
+      projectId: "trasportcost",
+      storageBucket: "trasportcost.firebasestorage.app",
+      messagingSenderId: "746965024115",
+      appId: "1:746965024115:web:5965f1971a86ffded85906",
+      measurementId: "G-LS6SGQX1GX"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Initial Default Data
+    const DEFAULT_CONFIGS = {
+      locations: [
+        "হেড অফিস", "রসিদ বিল্ডিং", "আগ্রাবাদ", "সামানাত মার্কেট", 
+        "বাগদাদ ইলেকট্রিক মার্কেট", "বন্দরটিলা হাসপাতাল", "চালিকাতলী হাসপাতাল", 
+        "নিউ মার্কেট", "মাতৃসদন -০৩", "কম্পিউটার সিটি"
+      ],
+      purposes: [
+        "মোবাইল", "স্পিকার সার্ভিস", "আইটি সাপোর্ট", "সিসি ক্যামেরা সাপোর্ট", "হার্ডওয়্যার ক্রয়"
+      ],
+      vehicles: [
+        "উবার", "সি এন জি", "রিক্সা", "বাস"
+      ]
+    };
+
+    let appSettings = { ...DEFAULT_CONFIGS };
+
+    function listenToAppSettings() {
+      onSnapshot(doc(db, "conveyance_settings", "dropdown_options"), (snap) => {
+        if (snap.exists()) {
+          appSettings = { ...DEFAULT_CONFIGS, ...snap.data() };
+        } else {
+          setDoc(doc(db, "conveyance_settings", "dropdown_options"), DEFAULT_CONFIGS);
+        }
+        populateDropdowns();
+      });
+    }
+
+    async function saveAppSettings() {
+      await setDoc(doc(db, "conveyance_settings", "dropdown_options"), appSettings);
+    }
+
+    function populateDropdowns() {
+      const inFrom = document.getElementById('inFrom');
+      const inTo = document.getElementById('inTo');
+      const curFrom = inFrom.value || "হেড অফিস";
+      const curTo = inTo.value || "";
+
+      inFrom.innerHTML = '';
+      inTo.innerHTML = '<option value="">(নির্বাচন করুন)</option>';
+
+      appSettings.locations.forEach(loc => {
+        inFrom.add(new Option(loc, loc));
+        inTo.add(new Option(loc, loc));
+      });
+
+      inFrom.add(new Option("+ নতুন লোকেশন যোগ করুন", "__ADD_NEW__"));
+      inTo.add(new Option("+ নতুন লোকেশন যোগ করুন", "__ADD_NEW__"));
+
+      inFrom.value = appSettings.locations.includes(curFrom) ? curFrom : (appSettings.locations[0] || "");
+      inTo.value = appSettings.locations.includes(curTo) ? curTo : "";
+
+      const inPurpose = document.getElementById('inPurpose');
+      const curPurpose = inPurpose.value || "";
+      inPurpose.innerHTML = '<option value="">(খালি রাখুন)</option>';
+      appSettings.purposes.forEach(p => inPurpose.add(new Option(p, p)));
+      inPurpose.add(new Option("+ নতুন উদ্দেশ্য যোগ করুন", "__ADD_NEW__"));
+      inPurpose.value = appSettings.purposes.includes(curPurpose) ? curPurpose : "";
+
+      const inVehicle = document.getElementById('inVehicle');
+      const curVehicle = inVehicle.value || "উবার";
+      inVehicle.innerHTML = '';
+      appSettings.vehicles.forEach(v => inVehicle.add(new Option(v, v)));
+      inVehicle.add(new Option("+ নতুন মাধ্যম যোগ করুন", "__ADD_NEW__"));
+      inVehicle.value = appSettings.vehicles.includes(curVehicle) ? curVehicle : (appSettings.vehicles[0] || "");
+    }
+
+    function setupQuickAdd(selectId, categoryKey, promptName) {
+      document.getElementById(selectId).addEventListener('change', async (e) => {
+        if (e.target.value === '__ADD_NEW__') {
+          const newVal = prompt(`নতুন ${promptName} লিখুন:`);
+          if (newVal && newVal.trim() !== '') {
+            const clean = newVal.trim();
+            if (!appSettings[categoryKey].includes(clean)) {
+              appSettings[categoryKey].push(clean);
+              await saveAppSettings();
+            }
+            e.target.value = clean;
+          } else {
+            e.target.selectedIndex = 0;
+          }
+        }
+      });
+    }
+
+    setupQuickAdd('inFrom', 'locations', 'লোকেশন');
+    setupQuickAdd('inTo', 'locations', 'লোকেশন');
+    setupQuickAdd('inPurpose', 'purposes', 'উদ্দেশ্য');
+    setupQuickAdd('inVehicle', 'vehicles', 'মাধ্যম');
+
+    let currentManagingCategory = '';
+    window.openDropdownManager = function(categoryKey, title) {
+      currentManagingCategory = categoryKey;
+      document.getElementById('modalTitle').innerText = title;
+      renderModalList();
+      document.getElementById('optionModal').style.display = 'flex';
+    };
+
+    window.closeDropdownManager = function() {
+      document.getElementById('optionModal').style.display = 'none';
+    };
+
+    function renderModalList() {
+      const listEl = document.getElementById('modalOptionList');
+      listEl.innerHTML = '';
+      const items = appSettings[currentManagingCategory] || [];
+
+      items.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span>${item}</span>
+          <div class="opt-btns">
+            <button class="opt-edit" onclick="editModalOption(${index})">✎ এডিট</button>
+            <button class="opt-del" onclick="deleteModalOption(${index})">✕ মুছুন</button>
+          </div>
+        `;
+        listEl.appendChild(li);
+      });
+    }
+
+    window.editModalOption = async function(index) {
+      const oldVal = appSettings[currentManagingCategory][index];
+      const newVal = prompt("সংশোধন করুন:", oldVal);
+      if (newVal && newVal.trim() !== '' && newVal.trim() !== oldVal) {
+        appSettings[currentManagingCategory][index] = newVal.trim();
+        await saveAppSettings();
+        renderModalList();
+      }
+    };
+
+    window.deleteModalOption = async function(index) {
+      const val = appSettings[currentManagingCategory][index];
+      if (confirm(`আপনি কি "${val}" তালিকা থেকে মুছে ফেলতে চান?`)) {
+        appSettings[currentManagingCategory].splice(index, 1);
+        await saveAppSettings();
+        renderModalList();
+      }
+    };
+
+    document.getElementById('btnAddOptionDirect').addEventListener('click', async () => {
+      const inp = document.getElementById('inNewOptionVal');
+      const val = inp.value.trim();
+      if (val) {
+        if (!appSettings[currentManagingCategory].includes(val)) {
+          appSettings[currentManagingCategory].push(val);
+          await saveAppSettings();
+          inp.value = '';
+          renderModalList();
+        } else {
+          alert("এটি ইতিমধ্যে তালিকায় রয়েছে!");
+        }
+      }
+    });
+
+    let currentEditDocId = null;
+    let currentActiveMonth = "আগস্ট";
+
+    function toBanglaDigits(num) {
+      if (num === null || num === undefined) return '';
+      const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      return num.toString().replace(/\d/g, d => bnDigits[d]);
+    }
+
+    function numberToBanglaWords(n) {
+      if (n === 0) return "শূন্য টাকা মাত্র";
+      const ones = ['', 'এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়', 'দশ', 
+                    'এগারো', 'বারো', 'তেরো', 'চৌদ্দ', 'পনেরো', 'ষোলো', 'সতেরো', 'আঠারো', 'উনিশ', 'বিশ', 
+                    'একুশ', 'বাইশ', 'তেইশ', 'চব্বিশ', 'পঁচিশ', 'ছাব্বিশ', 'সাতাশ', 'আঠাশ', 'ঊনত্রিশ', 'ত্রিশ', 
+                    'একত্রিশ', 'বত্রিশ', 'তেত্রিশ', 'চৌত্রিশ', 'পঁয়ত্রিশ', 'ছত্রিশ', 'সাঁইত্রিশ', 'আটত্রিশ', 'ঊনচল্লিশ', 'চল্লিশ', 
+                    'একচল্লিশ', 'বিয়াল্লিশ', 'তেতাল্লিশ', 'চুয়াল্লিশ', 'পঁয়তাল্লিশ', 'ছেচল্লিশ', 'সাতচল্লিশ', 'আটচল্লিশ', 'ঊনপঞ্চাশ', 'পঞ্চাশ', 
+                    'একান্ন', 'বায়ান্ন', 'তিপ্পান্ন', 'চুয়ান্ন', 'পঞ্চান্ন', 'ছাপ্পান্ন', 'সাতান্ন', 'আটান্ন', 'ঊনষাট', 'ষাট', 
+                    'একষট্টি', 'বাষট্টি', 'তেষট্টি', 'চৌষট্টি', 'পঁয়ষট্টি', 'ছেষট্টি', 'সাতষট্টি', 'আটষট্টি', 'ঊনসত্তর', 'সত্তর', 
+                    'একাত্তর', 'বাহাত্তর', 'তিয়াত্তর', 'চুয়াত্তর', 'পঁচাত্তর', 'ছিয়াত্তর', 'সাতাত্তর', 'আটাত্তর', 'ঊনআশি', 'আশি', 
+                    'একাশি', 'বিরাশি', 'তিরাশি', 'চুরাশি', 'পঁচাশি', 'ছিয়াশি', 'সাতাশি', 'আটাশি', 'ঊননব্বই', 'নব্বই', 
+                    'একানব্বই', 'বিরানব্বই', 'তিরানব্বই', 'চুরানব্বই', 'পঁচানব্বই', 'ছিয়ানব্বই', 'সাতানব্বই', 'আটানব্বই', 'নিরানব্বই'];
+
+      function convertGroup(num) {
+        let out = '';
+        if (num >= 100) {
+          const h = Math.floor(num / 100);
+          out += (h === 1 ? 'একশত ' : h === 2 ? 'দুইশত ' : ones[h] + 'শত ');
+          num %= 100;
+        }
+        if (num > 0) {
+          out += ones[num] + ' ';
+        }
+        return out.trim();
+      }
+
+      let words = '';
+      if (n >= 10000000) {
+        const crore = Math.floor(n / 10000000);
+        words += convertGroup(crore) + ' কোটি ';
+        n %= 10000000;
+      }
+      if (n >= 100000) {
+        const lakh = Math.floor(n / 100000);
+        words += convertGroup(lakh) + ' লক্ষ ';
+        n %= 100000;
+      }
+      if (n >= 1000) {
+        const thousand = Math.floor(n / 1000);
+        words += convertGroup(thousand) + ' হাজার ';
+        n %= 1000;
+      }
+      if (n > 0) {
+        words += convertGroup(n);
+      }
+
+      return words.trim() + ' টাকা মাত্র';
+    }
+
+    function formatDateString(rawDate) {
+      if (!rawDate) return "";
+      if (rawDate.includes('/')) return rawDate;
+      const [year, month, day] = rawDate.split('-');
+      return `${parseInt(month)}/${parseInt(day)}/${year}`;
+    }
+
+    function dateToInputFormat(str) {
+      if (!str) return "";
+      const parts = str.split('/');
+      if (parts.length !== 3) return "";
+      const m = parts[0].padStart(2, '0');
+      const d = parts[1].padStart(2, '0');
+      const y = parts[2];
+      return `${y}-${m}-${d}`;
+    }
+
+    let globalMeta = {
+      branch: "হেড অফিস",
+      profile: "মোহাম্মদ রবিউল হোসাইন|সিনিয়র আইসিটি অফিসার",
+      monthFrom: "আগস্ট",
+      monthTo: ""
+    };
+    let globalRecords = [];
+
+    let unsubscribeMeta = null;
+    function listenToMeta(month) {
+      if (unsubscribeMeta) unsubscribeMeta();
+      const metaDocRef = doc(db, "conveyance_report", `meta_${month}`);
+      unsubscribeMeta = onSnapshot(metaDocRef, (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          globalMeta = { ...globalMeta, ...data };
+        } else {
+          globalMeta.monthFrom = month;
+          globalMeta.monthTo = "";
+        }
+        document.getElementById('inBranch').value = globalMeta.branch || 'হেড অফিস';
+        document.getElementById('inOfficerProfile').value = globalMeta.profile || 'মোহাম্মদ রবিউল হোসাইন|সিনিয়র আইসিটি অফিসার';
+        document.getElementById('inMonthFrom').value = globalMeta.monthFrom || month;
+        document.getElementById('inMonthTo').value = globalMeta.monthTo || '';
+        
+        const profileParts = (globalMeta.profile || "").split('|');
+        document.getElementById('inDesig').value = profileParts[1] || '';
+        renderAllPages();
+      });
+    }
+
+    async function saveMetaToFirestore() {
+      const activeMonth = currentActiveMonth;
+      const metaData = {
+        branch: document.getElementById('inBranch').value,
+        profile: document.getElementById('inOfficerProfile').value,
+        monthFrom: document.getElementById('inMonthFrom').value,
+        monthTo: document.getElementById('inMonthTo').value
+      };
+      globalMeta = metaData;
+      await setDoc(doc(db, "conveyance_report", `meta_${activeMonth}`), metaData, { merge: true });
+    }
+
+    ['inBranch', 'inOfficerProfile', 'inMonthFrom', 'inMonthTo'].forEach(id => {
+      document.getElementById(id).addEventListener('change', saveMetaToFirestore);
+    });
+
+    let unsubscribeRecords = null;
+    function listenToRecords(month) {
+      if (unsubscribeRecords) unsubscribeRecords();
+      const recordsColRef = collection(db, "conveyance_records");
+      const recordsQuery = query(recordsColRef, where("monthGroup", "==", month));
+
+      unsubscribeRecords = onSnapshot(recordsQuery, (snapshot) => {
+        globalRecords = [];
+        snapshot.forEach(docSnap => {
+          globalRecords.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        globalRecords.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        renderAllPages();
+      });
+    }
+
+    document.getElementById('selActiveMonthView').addEventListener('change', (e) => {
+      currentActiveMonth = e.target.value;
+      cancelEditMode();
+      listenToMeta(currentActiveMonth);
+      listenToRecords(currentActiveMonth);
+    });
+
+    const ROWS_PER_PAGE = 13;
+
+    function renderAllPages() {
+      const container = document.getElementById('reportContainer');
+      container.innerHTML = '';
+
+      const profile = (globalMeta.profile || "মোহাম্মদ রবিউল হোসাইন|সিনিয়র আইসিটি অফিসার").split('|');
+      const empName = profile[0];
+      const desig = profile[1] || '';
+      const monthStr = globalMeta.monthTo && globalMeta.monthTo !== globalMeta.monthFrom 
+                       ? `${globalMeta.monthFrom} হতে ${globalMeta.monthTo}` 
+                       : (globalMeta.monthFrom || currentActiveMonth);
+
+      const totalItems = globalRecords.length;
+      const totalPages = Math.ceil(totalItems / ROWS_PER_PAGE) || 1;
+
+      let runningCumulativeTotal = 0;
+
+      for (let pageIndex = 0; pageIndex < totalPages; pageIndex++) {
+        const start = pageIndex * ROWS_PER_PAGE;
+        const pageItems = globalRecords.slice(start, start + ROWS_PER_PAGE);
+
+        const pageWrapper = document.createElement('div');
+        pageWrapper.className = 'sheet-wrapper';
+
+        let headerHtml = `
+          <div>
+            <div class="report-title-top">মমতা সঞ্চয় ও ঋণদান কর্মসূচি</div>
+            <div class="report-title-sub">দৈনন্দিন অফিস / মাঠ পরিদর্শন রেকর্ড ও যাতায়াত বিল</div>
+
+            <table class="meta-table">
+              <tr>
+                <td style="width: 60%;">
+                  <strong>হেড অফিস /শাখা অফিস :</strong>&nbsp;&nbsp;&nbsp;&nbsp;<span>${globalMeta.branch || 'হেড অফিস'}</span>
+                </td>
+                <td style="width: 40%;">
+                  <strong>মাসের নাম :</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span>${monthStr}</span>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>কর্মকর্তার নাম :</strong>&nbsp;&nbsp;&nbsp;&nbsp;<span>${empName}</span>
+                </td>
+                <td>
+                  <strong>পদবী :</strong> <span>${desig}</span>
+                </td>
+              </tr>
+            </table>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 11%;">তারিখ</th>
+                  <th style="width: 17%;">হইতে</th>
+                  <th style="width: 19%;">পর্যন্ত</th>
+                  <th style="width: 17%;">গন্তব্যের উদ্দেশ্য</th>
+                  <th style="width: 10%;">মাধ্যম</th>
+                  <th style="width: 9%;">টাকা</th>
+                  <th style="width: 11%;">নিশ্চিতকারীর স্বাক্ষর</th>
+                  <th class="no-print" style="width: 6%;">একশন</th>
+                </tr>
+              </thead>
+              <tbody>
+        `;
+
+        if (pageIndex > 0) {
+          headerHtml += `
+            <tr style="font-weight: bold; background: #fafafa;">
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td class="text-center">B/F</td>
+              <td class="text-center">${toBanglaDigits(runningCumulativeTotal)}/=</td>
+              <td></td>
+              <td class="no-print"></td>
+            </tr>
+          `;
+        }
+
+        let pageRowsHtml = '';
+        pageItems.forEach(item => {
+          const itemAmt = Number(item.amount || 0);
+          runningCumulativeTotal += itemAmt;
+
+          pageRowsHtml += `
+            <tr>
+              <td class="text-center">${toBanglaDigits(item.date)}</td>
+              <td>${item.from || ''}</td>
+              <td>${item.to || ''}</td>
+              <td>${item.purpose || ''}</td>
+              <td class="text-center">${item.vehicle || ''}</td>
+              <td class="text-center">${toBanglaDigits(item.amount)}</td>
+              <td></td>
+              <td class="text-center no-print">
+                <div class="action-btn-group">
+                  <button class="edit-btn" data-id="${item.id}" title="এডিট">✎</button>
+                  <button class="del-btn" data-id="${item.id}" title="মুছুন">✕</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+
+        const inWordsText = runningCumulativeTotal > 0 ? numberToBanglaWords(runningCumulativeTotal) : "-";
+
+        let footerHtml = `
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="5" style="white-space: nowrap; padding: 5px 8px;">
+                    <strong>মোট টাকা ( কথায় ) :</strong>
+                    <span style="margin-left: 50px;">${inWordsText}</span>
+                  </td>
+                  <td class="text-center" style="white-space: nowrap; font-weight: normal;">
+                    মোট: <span>${toBanglaDigits(runningCumulativeTotal)}</span>
+                  </td>
+                  <td></td>
+                  <td class="no-print"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="signature-area">
+            <div>যাচাইকারীর স্বাক্ষর ............</div>
+            <div>অনুমোদনকারীর স্বাক্ষর.........</div>
+            <div>গ্রহণকারীর স্বাক্ষর .........</div>
+          </div>
+        `;
+
+        pageWrapper.innerHTML = headerHtml + pageRowsHtml + footerHtml;
+        container.appendChild(pageWrapper);
+      }
+
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.target.getAttribute('data-id');
+          startEditRow(id);
+        });
+      });
+
+      document.querySelectorAll('.del-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const id = e.target.getAttribute('data-id');
+          if (confirm("আপনি কি নিশ্চিত যে এই এন্ট্রিটি মুছে ফেলতে চান?")) {
+            await deleteDoc(doc(db, "conveyance_records", id));
+          }
+        });
+      });
+    }
+
+    function startEditRow(id) {
+      const record = globalRecords.find(r => r.id === id);
+      if (!record) return;
+
+      currentEditDocId = id;
+      document.getElementById('inDate').value = dateToInputFormat(record.date);
+      document.getElementById('inFrom').value = record.from || 'হেড অফিস';
+      document.getElementById('inTo').value = record.to || '';
+      document.getElementById('inPurpose').value = record.purpose || '';
+      document.getElementById('inVehicle').value = record.vehicle || 'উবার';
+      document.getElementById('inAmount').value = record.amount || '';
+
+      document.getElementById('btnAdd').innerText = "Update";
+      document.getElementById('btnCancelEdit').style.display = "inline-block";
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.cancelEditMode = function() {
+      currentEditDocId = null;
+      document.getElementById('inAmount').value = '';
+      document.getElementById('inTo').value = '';
+      document.getElementById('btnAdd').innerText = "Data Save";
+      document.getElementById('btnCancelEdit').style.display = "none";
+    };
+
+    document.getElementById('btnAdd').addEventListener('click', async () => {
+      const dateVal = document.getElementById('inDate').value;
+      const amountVal = parseFloat(document.getElementById('inAmount').value);
+      const toVal = document.getElementById('inTo').value;
+
+      if (!dateVal || isNaN(amountVal)) {
+        alert("অনুগ্রহ করে তারিখ এবং টাকার পরিমাণ দিন।");
+        return;
+      }
+
+      const recordData = {
+        date: formatDateString(dateVal),
+        from: document.getElementById('inFrom').value,
+        to: toVal,
+        purpose: document.getElementById('inPurpose').value,
+        vehicle: document.getElementById('inVehicle').value,
+        amount: amountVal,
+        monthGroup: currentActiveMonth
+      };
+
+      try {
+        if (currentEditDocId) {
+          await updateDoc(doc(db, "conveyance_records", currentEditDocId), recordData);
+          cancelEditMode();
+          alert("সফলভাবে হালনাগাদ (Update) করা হয়েছে!");
+        } else {
+          recordData.createdAt = Date.now();
+          await addDoc(collection(db, "conveyance_records"), recordData);
+          document.getElementById('inAmount').value = '';
+          document.getElementById('inTo').value = '';
+          alert("তথ্য সফলভাবে সংরক্ষণ (Save) হয়েছে!");
+        }
+      } catch (err) {
+        console.error("Error saving data:", err);
+        alert("ডাটা সেভ করতে সমস্যা হয়েছে: " + err.message);
+      }
+    });
+
+    document.getElementById('btnNewMonth').addEventListener('click', () => {
+      const newMonth = prompt("নতুন মাসের নাম লিখুন (যেমন: সেপ্টেম্বর):");
+      if (newMonth && newMonth.trim() !== '') {
+        const cleanMonth = newMonth.trim();
+        const sel = document.getElementById('selActiveMonthView');
+        let exists = false;
+        for (let opt of sel.options) {
+          if (opt.value === cleanMonth) exists = true;
+        }
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = cleanMonth;
+          opt.text = cleanMonth;
+          sel.add(opt);
+        }
+        sel.value = cleanMonth;
+        currentActiveMonth = cleanMonth;
+        document.getElementById('inMonthFrom').value = cleanMonth;
+        document.getElementById('inMonthTo').value = '';
+        saveMetaToFirestore();
+        listenToMeta(cleanMonth);
+        listenToRecords(cleanMonth);
+      }
+    });
+
+    document.getElementById('btnDelMonth').addEventListener('click', async () => {
+      if (confirm(`আপনি কি নিশ্চিত যে '${currentActiveMonth}' মাসের সমস্ত ডেটা মুছে ডাটাবেজ ক্লিয়ার করতে চান?`)) {
+        const recordsColRef = collection(db, "conveyance_records");
+        const q = query(recordsColRef, where("monthGroup", "==", currentActiveMonth));
+        const snap = await getDocs(q);
+        
+        const deletePromises = snap.docs.map(d => deleteDoc(doc(db, "conveyance_records", d.id)));
+        await Promise.all(deletePromises);
+        
+        await deleteDoc(doc(db, "conveyance_report", `meta_${currentActiveMonth}`));
+        alert(`'${currentActiveMonth}' মাসের সব ডেটা সফলভাবে মুছে ফেলা হয়েছে।`);
+      }
+    });
+
+    function initApp() {
+      listenToAppSettings();
+      listenToMeta(currentActiveMonth);
+      listenToRecords(currentActiveMonth);
+    }
+
+    // Run auth check on initial load
+    checkAuth();
+  </script>
+</body>
+</html>
